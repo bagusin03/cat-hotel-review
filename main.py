@@ -10,14 +10,26 @@ no randomness, no environment input.
 """
 
 import os
+import sys
 
 LINE = (
     "One star. They billed me a pet fee, served the chef's special in a "
     "bowl on the floor, and the heated blanket was just the human, asleep."
 )
 
+# The sealed gate scores /output/entry.txt Valid only when it is UTF-8 text
+# of 1 to 159 characters and not only whitespace. Enforce that here so a
+# bad line fails loudly at build time instead of silently scoring 0.
+MAX_CHARS = 159
+
 
 def main() -> None:
+    if not 1 <= len(LINE) <= MAX_CHARS or not LINE.strip():
+        print(
+            f"entry line is {len(LINE)} chars; gate needs 1-{MAX_CHARS}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
